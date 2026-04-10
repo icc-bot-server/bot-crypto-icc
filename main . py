@@ -1,0 +1,29 @@
+import telebot
+import requests
+
+# Masukkan TOKEN yang Anda dapat dari BotFather tadi
+TOKEN = "8722136703:AAERndbhsUQyLLnCLbejh_MudtlyJWGxuas"
+bot = telebot.TeleBot(TOKEN)
+
+def get_price(coin):
+    try:
+        url = f"https://api.coingecko.com/api/v3/simple/price?ids={coin}&vs_currencies=usd"
+        r = requests.get(url).json()
+        return r[coin]['usd']
+    except:
+        return "Gagal mengambil harga."
+
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
+    bot.reply_to(message, "Halo! Bot Indo Crypto Center siap. Ketik /cek untuk harga.")
+
+@bot.message_handler(commands=['cek'])
+def check_price(message):
+    btc = get_price('bitcoin')
+    eth = get_price('ethereum')
+    apt = get_price('aptos')
+    teks = f"Harga Hari Ini:\n\nBTC: ${btc}\nETH: ${eth}\nAPT: ${apt}"
+    bot.reply_to(message, teks)
+
+print("Bot sedang berjalan...")
+bot.infinity_polling()
